@@ -36,7 +36,7 @@ No soldering needed. This is the route from the
 2. Install the [K5 jailbreak 1.16.N](https://www.mobileread.com/forums/showthread.php?t=225030) through *Update Your Kindle*.
 3. Install the [universal hotfix](https://github.com/KindleModding/Hotfix/releases), then open *Run Hotfix* in the library.
 4. Update back to 5.6.1.1 and open *Run Hotfix* again.
-5. Install KUAL, MRPI and USBNetwork. Put your public key in `usbnet/etc/authorized_keys`; set `USE_WIFI` and
+5. Install KUAL, MRPI and USBNetwork. Put your public key ([how](#ssh-key-and-address)) in `usbnet/etc/authorized_keys`; set `USE_WIFI` and
    `USE_WIFI_SSHD_ONLY` to `"true"` in `usbnet/etc/config`.
 
 ## Install
@@ -57,6 +57,69 @@ On the Kindle: turn on SSH in KUAL (*USBNetwork > Toggle USBNetwork*), then *Pi 
 
 **Autostart:** once everything works, turn on *USBNetwork > Enable SSH at boot* and *Pi Roam > Autostart on*. The Kindle then opens
 Pi Roam after every restart. *Autostart off* undoes it; so does deleting `extensions/piroam/AUTOSTART` over USB.
+
+## Connection
+
+`computer` is the Linux machine that runs Pi Roam, `kindle` is the Paperwhite.
+
+```
+computer                                                kindle
+Pi Roam        127.0.0.1:8799
+   ^
+Chromium <- server.py  127.0.0.1:5911 <==SSH tunnel==  127.0.0.1:5911 <- viewer
+```
+
+1. `computer` signs in to `kindle` over SSH. Address and key are in `~/.config/pi-roam-kindle/ssh_config`.
+2. The tunnel service runs, in essence, one command:
+
+   ```sh
+   ssh -F ~/.config/pi-roam-kindle/ssh_config -N -R 127.0.0.1:5911:127.0.0.1:5911 kindle
+   ```
+
+   `-R` opens port 5911 **on the Kindle** and leads it back to `server.py` on the computer.
+3. The viewer connects to `127.0.0.1:5911` on the Kindle and so reaches `server.py`.
+4. `server.py` controls Chromium, which opens Pi Roam at `http://127.0.0.1:8799/`.
+
+The port is not open to the network on either side. If the Kindle sleeps or is off, the tunnel notices after about
+20 seconds and tries again every few seconds; the viewer reconnects by itself.
+
+| Service on the computer | Does |
+|---|---|
+| `pi-roam-kindle` | runs `server/server.py`: Chromium, picture, keyboard, touch |
+| `pi-roam-kindle-tunnel` | keeps the SSH tunnel to the Kindle |
+
+### SSH key and address
+
+```sh
+ssh-keygen -t ed25519 -N '' -f ~/.ssh/kindle_ed25519
+```
+
+Put the content of `~/.ssh/kindle_ed25519.pub` in `usbnet/etc/authorized_keys` on the Kindle's USB drive. The key has no
+passphrase, so that the service can use it: keep the file private. Give the Kindle a fixed address in your router (DHCP
+reservation) and enter it as `HostName` in `ssh_config`. Test it with:
+
+```sh
+ssh -F ~/.config/pi-roam-kindle/ssh_config kindle 'cat /etc/prettyversion.txt'
+```
+
+## Troubleshooting
+
+```sh
+systemctl --user status pi-roam-kindle pi-roam-kindle-tunnel
+journalctl --user -u pi-roam-kindle -u pi-roam-kindle-tunnel -f
+systemctl --user restart pi-roam-kindle pi-roam-kindle-tunnel
+ssh -F ~/.config/pi-roam-kindle/ssh_config kindle 'cat /tmp/piroam.log; netstat -tln | grep 5911'
+```
+
+| You see | Check |
+|---|---|
+| "Connecting to Pi Roam ..." stays | Both services active? Is Wi-Fi on, and is the Kindle's address still the one in `ssh_config`? |
+| SSH: connection refused or timed out | Kindle awake? SSH on in KUAL (*USBNetwork > USBNetwork Status*)? *Toggle* a second time turns it off. |
+| SSH: permission denied | Is the public key in `usbnet/etc/authorized_keys`, and `USE_WIFI="true"` in `usbnet/etc/config`? |
+| Tunnel: remote port forwarding failed | An old connection still holds the port. Wait a minute or restart the Kindle. |
+| "Signed out" | Pi Roam's own sign-in is missing: see [Sign in](#sign-in). |
+| Shadows of old pages | Tap *Refresh*. |
+| Services stop when you log out of the computer | `loginctl enable-linger` |
 
 ## Sign in
 
