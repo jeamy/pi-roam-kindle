@@ -2,6 +2,8 @@
 
 **Pi Roam on a Kindle Paperwhite from 2012** (1st Paperwhite, "PW1", 5th Kindle generation, serial `B024…`, firmware 5.6.1.1).
 
+<img src="docs/kindle.jpg" width="420" alt="Photo of a black Kindle Paperwhite from 2012 on a wooden table, its lit E Ink screen showing a Pi Roam chat in German with a message box and a row of buttons">
+
 The Kindle is too old for a modern browser: 256 MB RAM, kernel 2.6.31. So the browser runs on your computer, and the Kindle
 becomes its wireless E Ink touch screen. The viewer on the Kindle is one static 58 KB C program.
 
