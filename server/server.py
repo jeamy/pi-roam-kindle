@@ -262,7 +262,8 @@ class App:
                 self.dirty.set()
         elif kind == "signedout":
             if not self.onstart and self.js("(%s).some(u=>u&&location.href.startsWith(u))&&/^\\s*Signed out\\b/.test(document.body.innerText)" % json.dumps([CFG["url"], GATE["url"]])):
-                self.start("Pi Roam ist hier abgemeldet. Bitte anmelden.")
+                self.start("Pi Roam selbst ist noch abgemeldet. Bitte hier unter „Neu anmelden“ anmelden." if GATE["url"]
+                           else "Pi Roam ist abgemeldet. Bitte einen Anmeldelink öffnen.")
         elif kind == "open": self.nav(v)
         elif kind == "touch":
             ph, x, y = v; pts = [] if ph == "touchEnd" else [{"x": x / self.zoom, "y": y / self.zoom}]
