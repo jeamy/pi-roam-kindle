@@ -8,7 +8,9 @@ becomes its wireless E Ink touch screen. The viewer on the Kindle is one static 
 > Experimental. Tested on exactly one device (PW1, Wi-Fi, 5.6.1.1). Jailbreaking and firmware changes can brick a Kindle.
 > The interface is in English or German (`"lang": "en"` or `"de"`).
 
-![Start page](docs/start.png)
+| Pi Roam on the Kindle | Start page |
+|---|---|
+| ![A Pi Roam chat on the Kindle screen, with the message box and the bottom bar](docs/pi-roam.png) | ![Start page with sign-in and address field](docs/start.png) |
 
 ## How it works
 
