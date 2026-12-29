@@ -1,0 +1,3 @@
+{"items": [{"name": "Pi Roam", "priority": -999, "items": [
+ {"name": "Pi Roam starten", "action": "./bin/start.sh", "priority": 1, "exitmenu": true, "refresh": false, "status": false}
+]}]}

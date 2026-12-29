@@ -1,0 +1,15 @@
+{
+  "url": "http://127.0.0.1:8799/",
+  "port": 5911,
+  "zoom": 1.5,
+  "full_every": 10,
+  "gate": {
+    "url": "https://roam.example.org",
+    "login": "/_roam/login",
+    "failed": "/_roam/login.html",
+    "check": "/_roam/resume.html",
+    "user_field": "httpd_username",
+    "password_field": "httpd_password",
+    "owners": ["alice"]
+  }
+}

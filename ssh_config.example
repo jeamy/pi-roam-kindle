@@ -1,0 +1,6 @@
+Host kindle
+  HostName 192.168.1.50
+  User root
+  IdentityFile ~/.ssh/kindle_ed25519
+  IdentitiesOnly yes
+  StrictHostKeyChecking accept-new

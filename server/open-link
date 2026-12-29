@@ -1,0 +1,5 @@
+#!/usr/bin/env python3
+# Oeffnet eine Adresse (z. B. den Anmeldelink) im Kindle-Browser. Der Link wird verdeckt abgefragt.
+import socket,os,getpass
+u=getpass.getpass("Link einfuegen (bleibt unsichtbar) und Enter: ").strip()
+s=socket.socket(socket.AF_UNIX);s.connect(os.path.join(os.environ.get("XDG_RUNTIME_DIR") or os.path.expanduser("~/.local/share/pi-roam-kindle"),"pi-roam-kindle.sock"));s.sendall(u.encode()+b"\n");print(s.recv(99).decode() or "Kein gueltiger Link")

@@ -1,0 +1,6 @@
+/build/
+/kindle/bin/viewer
+__pycache__/
+*.pyc
+/config.json
+/ssh_config
