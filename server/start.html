@@ -1,19 +1,21 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Kindle-Start</title><style>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Kindle start</title><style>
 body{font:17px sans-serif;margin:12px;color:#000;background:#fff}h1{font-size:22px;margin:4px 0 8px}h2{font-size:17px;margin:0 0 6px}
 section{border:2px solid #000;border-radius:8px;padding:10px;margin:0 0 10px}
 input{font:18px sans-serif;width:100%;box-sizing:border-box;padding:7px;border:2px solid #000;border-radius:5px;margin:0 0 7px;background:#fff;color:#000}
 button{font:bold 17px sans-serif;padding:8px 14px;border:2px solid #000;border-radius:5px;background:#000;color:#fff;margin:0 6px 4px 0}
 button.w{background:#fff;color:#000}#m{font-weight:bold;min-height:22px;margin:0 0 8px}label{font-weight:normal;font-size:15px}label input{width:auto;margin:0 6px 0 0}</style>
-<h1>Pi Roam auf dem Kindle</h1><div id="m"></div>
-<section id="g"><h2>Neu anmelden</h2><input id="u" placeholder="Benutzer" autocapitalize="off" autocomplete="off" spellcheck="false">
-<input id="p" type="password" placeholder="Passwort" autocomplete="off">
-<label><input type="checkbox" onchange="p.type=this.checked?'text':'password'">Passwort zeigen</label><br>
-<button onclick="go('login',{u:u.value,p:p.value});p.value=''">Anmelden</button></section>
-<section><h2>Link oder Adresse</h2><input id="l" placeholder="https://…" autocapitalize="off" autocomplete="off" spellcheck="false"><button onclick="go('open',{url:l.value})">Öffnen</button></section>
+<h1 id="h1">Pi Roam on the Kindle</h1><div id="m"></div>
+<section id="g"><h2 id="h2">Sign in</h2><input id="u" placeholder="User" autocapitalize="off" autocomplete="off" spellcheck="false">
+<input id="p" type="password" placeholder="Password" autocomplete="off">
+<label><input type="checkbox" onchange="p.type=this.checked?'text':'password'"><span id="sp">Show password</span></label><br>
+<button onclick="go('login',{u:u.value,p:p.value});p.value=''">Sign in</button></section>
+<section><h2 id="h3">Link or address</h2><input id="l" placeholder="https://…" autocapitalize="off" autocomplete="off" spellcheck="false"><button onclick="go('open',{url:l.value})">Open</button></section>
 <button class="w" onclick="go('home',{})">Pi Roam</button><button class="w" id="gb" onclick="go('gate',{})"></button>
 <script>const $=i=>document.getElementById(i),u=$('u'),p=$('p'),l=$('l');function msg(t){$('m').textContent=t}
-function init(g,t){msg(t);if(g){const n=new URL(g).host;$('gb').textContent=n;u.placeholder='Benutzer ('+n+')'}else{$('g').remove();$('gb').remove()}}
-function go(a,d){msg(a==='login'?'Prüfe Zugang …':'Öffne …');kindleStart(JSON.stringify({a,...d}))}
+let de=false;
+function init(g,t,d){de=d;if(d){document.documentElement.lang='de';$('h1').textContent='Pi Roam auf dem Kindle';$('h2').textContent='Neu anmelden';$('h3').textContent='Link oder Adresse';$('sp').textContent='Passwort zeigen';p.placeholder='Passwort';const b=document.querySelectorAll('section button');b[0].textContent='Anmelden';b[1].textContent='Öffnen'}
+msg(t);if(g){const n=new URL(g).host;$('gb').textContent=n;u.placeholder=(de?'Benutzer (':'User (')+n+')'}else{$('g').remove();$('gb').remove()}}
+function go(a,d){msg(a==='login'?(de?'Prüfe Zugang …':'Checking …'):(de?'Öffne …':'Opening …'));kindleStart(JSON.stringify({a,...d}))}
 p.addEventListener('keydown',e=>{if(e.key==='Enter')document.querySelector('button').click()});
 l.addEventListener('keydown',e=>{if(e.key==='Enter')go('open',{url:l.value})})</script></html>

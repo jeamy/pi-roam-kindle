@@ -1,3 +1,5 @@
 {"items": [{"name": "Pi Roam", "priority": -999, "items": [
- {"name": "Pi Roam starten", "action": "./bin/start.sh", "priority": 1, "exitmenu": true, "refresh": false, "status": false}
+ {"name": "Start Pi Roam", "action": "./bin/start.sh", "priority": 1, "exitmenu": true, "refresh": false, "status": false},
+ {"name": "Autostart on", "action": "./bin/autostart.sh", "params": "on", "priority": 2, "exitmenu": true, "refresh": false, "status": false},
+ {"name": "Autostart off", "action": "./bin/autostart.sh", "params": "off", "priority": 3, "exitmenu": true, "refresh": false, "status": false}
 ]}]}

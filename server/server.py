@@ -9,13 +9,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CONF = os.path.expanduser("~/.config/pi-roam-kindle/config.json")
 DATA = os.path.expanduser("~/.local/share/pi-roam-kindle")
 CTL = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or DATA, "pi-roam-kindle.sock")
-CFG = {"url": "http://127.0.0.1:8799/", "port": 5911, "zoom": 1.5, "full_every": 10, "gate": None}
+CFG = {"url": "http://127.0.0.1:8799/", "port": 5911, "zoom": 1.5, "full_every": 10, "lang": "en", "keyboard": None, "gate": None}
 GATE = {"url": "", "login": "/_roam/login", "failed": "/_roam/login.html", "check": "/_roam/resume.html",
         "user_field": "httpd_username", "password_field": "httpd_password", "owners": []}
 try: CFG.update(json.load(open(CONF)))
 except FileNotFoundError: pass
 if CFG["gate"]: GATE.update(CFG["gate"]); GATE["url"] = GATE["url"].rstrip("/")
 W, H, BAR, KB = 758, 1024, 56, 340
+DE = CFG["lang"] == "de"
+def T(en, de): return de if DE else en
 def log(*a): print(time.strftime("%H:%M:%S"), *a, flush=True)
 def font(n):
     return ImageFont.truetype("/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf", n)
@@ -85,13 +87,16 @@ class CDP:
             if "error" in r: raise RuntimeError(f"{method}: {r['error']}")
             return r["result"]
 
+QWERTZ = (CFG["keyboard"] or CFG["lang"]) == "de"
 ROWS = {
- "abc": ["1234567890", "qwertzuiopü", "asdfghjklöä", ["shift", *"yxcvbnmß", "back"], ["sym", ",", "space", ".", "-", "enter", "hide"]],
+ "abc": ["1234567890", "qwertzuiopü", "asdfghjklöä", ["shift", *"yxcvbnmß", "back"], ["sym", ",", "space", ".", "-", "enter", "hide"]] if QWERTZ else
+        ["1234567890", "qwertyuiop", "asdfghjkl'", ["shift", *"zxcvbnm", "back"], ["sym", ",", "space", ".", "-", "enter", "hide"]],
  "sym": ["1234567890", "!\"§$%&/()=?", "@#*+~'_:;<>", ["left", *"[]{}\\|€^", "back"], ["sym", ",", "space", ".", "`", "enter", "hide"]],
 }
 LABEL = {"shift": "⇧", "back": "⌫", "enter": "⏎", "hide": "▼", "space": "", "left": "←"}
 WIDE = {"shift": 1.4, "back": 1.6, "space": 4, "enter": 1.8, "sym": 1.5, "hide": 1.2, "left": 1.3}
-BARBTN = [("kbd", "Tastatur"), ("start", "Start"), ("back", "Zurück"), ("reload", "Neu"), ("minus", "A−"), ("plus", "A+"), ("refresh", "Bild"), ("quit", "Ende")]
+BARBTN = [("kbd", T("Keys", "Tastatur")), ("start", "Start"), ("back", T("Back", "Zurück")), ("reload", T("Reload", "Neu")), ("minus", "A−"), ("plus", "A+"),
+          ("refresh", T("Refresh", "Bild")), ("quit", T("Exit", "Ende"))]
 
 def gate_ok(user, pw):
     """Prueft Benutzer und Passwort an der Apache-Anmeldung (mod_auth_form). Es zaehlt nur eine geschuetzte
@@ -257,13 +262,13 @@ class App:
         elif kind == "loaded":
             if GATE["url"] and not self.onstart and self.js("location.origin+location.pathname") == GATE["url"] + GATE["failed"]:
                 self.js("""(()=>{const f=document.querySelector('form');if(!f||document.getElementById('kindleErr'))return;const d=document.createElement('p');
-                    d.id='kindleErr';d.setAttribute('role','alert');d.textContent='Benutzer oder Passwort falsch.';
-                    d.style.cssText='margin:0 0 10px;padding:8px;border:3px solid #000;font-weight:bold;text-align:center';f.prepend(d);window.__kindleReveal&&__kindleReveal()})()""")
+                    d.id='kindleErr';d.setAttribute('role','alert');d.textContent=%s;
+                    d.style.cssText='margin:0 0 10px;padding:8px;border:3px solid #000;font-weight:bold;text-align:center';f.prepend(d);window.__kindleReveal&&__kindleReveal()})()""" % json.dumps(T("Wrong user or password.", "Benutzer oder Passwort falsch.")))
                 self.dirty.set()
         elif kind == "signedout":
             if not self.onstart and self.js("(%s).some(u=>u&&location.href.startsWith(u))&&/^\\s*Signed out\\b/.test(document.body.innerText)" % json.dumps([CFG["url"], GATE["url"]])):
-                self.start("Pi Roam selbst ist noch abgemeldet. Bitte hier unter „Neu anmelden“ anmelden." if GATE["url"]
-                           else "Pi Roam ist abgemeldet. Bitte einen Anmeldelink öffnen.")
+                self.start(T("Pi Roam itself is still signed out. Sign in here.", "Pi Roam selbst ist noch abgemeldet. Bitte hier unter „Neu anmelden“ anmelden.") if GATE["url"]
+                           else T("Pi Roam is signed out. Open a sign-in link.", "Pi Roam ist abgemeldet. Bitte einen Anmeldelink öffnen."))
         elif kind == "open": self.nav(v)
         elif kind == "touch":
             ph, x, y = v; pts = [] if ph == "touchEnd" else [{"x": x / self.zoom, "y": y / self.zoom}]
@@ -300,14 +305,14 @@ class App:
     def js(self, x): return self.c.send("Runtime.evaluate", {"expression": x, "returnByValue": True})["result"].get("value")
     def nav(self, u):
         self.onstart = False; r = self.c.send("Page.navigate", {"url": u})
-        if r.get("errorText"): self.start("Seite nicht erreichbar: " + r["errorText"])
+        if r.get("errorText"): self.start(T("Page can't be reached: ", "Seite nicht erreichbar: ") + r["errorText"])
     def start(self, msg=""):
         """Oertliche Startseite. Nur sie darf Formularwuensche schicken (onstart)."""
         self.onstart = False; self.c.send("Page.navigate", {"url": "about:blank"}); time.sleep(0.4)
         f = self.c.send("Page.getFrameTree")["frameTree"]["frame"]
         if f["url"] != "about:blank": raise RuntimeError("Startseite nicht bereit")
         self.c.send("Page.setDocumentContent", {"frameId": f["id"], "html": open(f"{HERE}/start.html").read()})
-        self.onstart = True; self.js("init(%s,%s)" % (json.dumps(GATE["url"]), json.dumps(msg))); self.setkb(False); self.dirty.set()
+        self.onstart = True; self.js("init(%s,%s,%s)" % (json.dumps(GATE["url"]), json.dumps(msg), json.dumps(DE))); self.setkb(False); self.dirty.set()
     def say(self, t): self.js("msg(%s)" % json.dumps(t)); self.dirty.set()
     def form(self, d):
         a = d.get("a")
@@ -316,21 +321,21 @@ class App:
         elif a == "open":
             u = d.get("url", "").strip()
             if u and "://" not in u: u = "https://" + u
-            if not re.match(r"https?://[^/\s]+", u): return self.say("Das ist keine gültige Adresse.")
+            if not re.match(r"https?://[^/\s]+", u): return self.say(T("This is not a valid address.", "Das ist keine gültige Adresse."))
             self.nav(u)
         elif a == "login" and GATE["url"]:
-            if time.time() < self.locked: return self.say("Zu viele Versuche. Bitte eine Minute warten.")
+            if time.time() < self.locked: return self.say(T("Too many attempts. Wait a minute.", "Zu viele Versuche. Bitte eine Minute warten."))
             try: ok = gate_ok(d.get("u", "").strip(), d.get("p", ""))
-            except Exception as e: log("Zugangspruefung", type(e).__name__); return self.say("Anmeldung gerade nicht erreichbar.")
+            except Exception as e: log("Zugangspruefung", type(e).__name__); return self.say(T("The sign-in server can't be reached.", "Anmeldung gerade nicht erreichbar."))
             if not ok:
                 self.fails += 1
                 if self.fails >= 5: self.fails = 0; self.locked = time.time() + 60
-                return self.say("Benutzer oder Passwort falsch.")
+                return self.say(T("Wrong user or password.", "Benutzer oder Passwort falsch."))
             self.fails = 0
-            if d["u"].strip() not in GATE["owners"]: return self.say("Zugang stimmt, aber dieser Benutzer darf keinen Besitzerlink erstellen.")
-            self.say("Zugang stimmt, erstelle Link ...")
+            if d["u"].strip() not in GATE["owners"]: return self.say(T("Password correct, but this user may not create an owner link.", "Zugang stimmt, aber dieser Benutzer darf keinen Besitzerlink erstellen."))
+            self.say(T("Password correct, creating a link ...", "Zugang stimmt, erstelle Link ..."))
             try: u = new_link()
-            except Exception as e: log("Link", type(e).__name__); return self.say("Link konnte nicht erstellt werden.")
+            except Exception as e: log("Link", type(e).__name__); return self.say(T("The link could not be created.", "Link konnte nicht erstellt werden."))
             log("neuer Anmeldelink erstellt und geoeffnet"); self.nav(u)
     def touch(self, ph, x, y):
         now = time.time()

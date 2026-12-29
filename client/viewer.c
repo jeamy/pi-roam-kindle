@@ -53,7 +53,7 @@ static int conn(const char *ip, int port) {
 static void message(const char *t) {
     char c[400]; memset(fb, 255, STRIDE * SH); update(0, 0, SW, SH, 0, 1);
     snprintf(c, sizeof c, FBINK " -q -m -y 24 -S 3 '%s' >/dev/null 2>&1", t); if (system(c)) {}
-    if (system(FBINK " -q -m -y 60 -S 2 '3 Sekunden druecken = beenden' >/dev/null 2>&1")) {}
+    if (system(FBINK " -q -m -y 60 -S 2 'Press 3 seconds to exit' >/dev/null 2>&1")) {}
 }
 /* liefert 1, wenn 'offline' lange gedrueckt wurde */
 static int touch_in(int s) {
@@ -93,7 +93,7 @@ int main(int c, char **v) {
         int s = conn(ip, port); char ty;
         if (s >= 0 && rd(s, &ty, 1) < 0) { close(s); s = -1; }     /* Tunnel offen, Server aber weg */
         if (s < 0) {
-            if (!shown) { message("Verbinde mit Pi Roam ..."); shown = 1; }
+            if (!shown) { message("Connecting to Pi Roam ..."); shown = 1; }
             for (int i = 0; i < 20 && !stop_; i++) { struct pollfd f = { in, POLLIN, 0 }; if (poll(&f, 1, 100) > 0 && touch_in(-1)) stop_ = 1; }
             continue;
         }

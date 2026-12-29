@@ -6,7 +6,7 @@ The Kindle is too old for a modern browser: 256 MB RAM, kernel 2.6.31. So the br
 becomes its wireless E Ink touch screen. The viewer on the Kindle is one static 58 KB C program.
 
 > Experimental. Tested on exactly one device (PW1, Wi-Fi, 5.6.1.1). Jailbreaking and firmware changes can brick a Kindle.
-> The user interface is in German.
+> The interface is in English or German (`"lang": "en"` or `"de"`).
 
 ![Start page](docs/start.png)
 
@@ -18,7 +18,7 @@ Pi Roam <- headless Chromium <- server.py  <-SSH->  viewer (framebuffer + touch)
 ```
 
 - `server/server.py` drives Chromium through a DevTools pipe, converts the page to 16 grays, and sends only changed
-  rectangles (zlib). It also draws the on-screen keyboard (German layout) and the bottom bar.
+  rectangles (zlib). It also draws the on-screen keyboard (QWERTY or QWERTZ) and the bottom bar.
 - `client/viewer.c` writes them to `/dev/fb0`, triggers the E Ink update, and sends touches back. It reconnects by itself.
 - Your computer opens the SSH tunnel to the Kindle. The Kindle holds no key to your computer.
 
@@ -53,7 +53,10 @@ systemctl --user daemon-reload
 systemctl --user enable --now pi-roam-kindle pi-roam-kindle-tunnel
 ```
 
-On the Kindle: turn on SSH in KUAL (*USBNetwork > Toggle USBNetwork*), then *Pi Roam > Pi Roam starten*.
+On the Kindle: turn on SSH in KUAL (*USBNetwork > Toggle USBNetwork*), then *Pi Roam > Start Pi Roam*.
+
+**Autostart:** once everything works, turn on *USBNetwork > Enable SSH at boot* and *Pi Roam > Autostart on*. The Kindle then opens
+Pi Roam after every restart. *Autostart off* undoes it; so does deleting `extensions/piroam/AUTOSTART` over USB.
 
 ## Sign in
 
@@ -62,11 +65,12 @@ On the Kindle: turn on SSH in KUAL (*USBNetwork > Toggle USBNetwork*), then *Pi 
   `config.example.json` to `~/.config/pi-roam-kindle/config.json`. The start page then checks user and password there. Only
   users in `owners` get a new owner link. Passwords are not stored.
 
-Other settings: `url`, `port`, `zoom` (text size), `full_every` (large updates until a full E Ink refresh).
+Other settings: `url`, `port`, `zoom` (text size), `full_every` (large updates until a full E Ink refresh), `lang`, `keyboard` (`en` or `de`,
+by default as `lang`).
 
 ## Bottom bar
 
-Tastatur (keyboard), Start, Zurück (back), Neu (reload), A− / A+ (text size), Bild (clear ghosting), Ende (back to the Kindle).
+Keys (keyboard), Start, Back, Reload, A− / A+ (text size), Refresh (clear ghosting), Exit (back to the Kindle).
 Without a connection, press the screen for 3 seconds to leave. If anything hangs, hold the power button to restart.
 
 ## Security
@@ -77,7 +81,6 @@ has no password of its own: other users of the same computer could connect to it
 ## Limits
 
 - The screen stays on while the viewer runs, which drains the battery.
-- No autostart on the Kindle yet.
 - Screen size, touch and E Ink calls are fixed to the PW1. Other models need changes in `viewer.c`.
 
 ## License

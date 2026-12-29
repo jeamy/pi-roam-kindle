@@ -3,6 +3,8 @@
   "port": 5911,
   "zoom": 1.5,
   "full_every": 10,
+  "lang": "en",
+  "keyboard": "en",
   "gate": {
     "url": "https://roam.example.org",
     "login": "/_roam/login",
